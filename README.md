@@ -1,4 +1,4 @@
-# PEACH
+# Peach Bellini
 
 Private platform for building and operating independently branded business websites on one shared booking, payment and business-management backend.
 
