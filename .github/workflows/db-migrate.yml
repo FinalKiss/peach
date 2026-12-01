@@ -57,7 +57,7 @@ jobs:
         run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
       - name: Show pending migrations
         working-directory: packages/db
-        run: supabase db push --dry-run --password "$SUPABASE_DB_PASSWORD"
+        run: supabase db push --remote --dry-run --password "$SUPABASE_DB_PASSWORD"
       - name: Apply migrations
         working-directory: packages/db
-        run: supabase db push --password "$SUPABASE_DB_PASSWORD"
+        run: supabase db push --remote --password "$SUPABASE_DB_PASSWORD"
