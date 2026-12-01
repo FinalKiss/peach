@@ -123,6 +123,7 @@ describe('double-booking protection', () => {
     const start = '2027-01-11 15:00Z';
     const end = '2027-01-11 17:00Z';
     try {
+      const startedAt = Date.now();
       const results = await Promise.allSettled(
         clients.map((c) =>
           c
@@ -142,7 +143,10 @@ describe('double-booking protection', () => {
         (r) => r.status === 'rejected' && (r.reason as { code?: string }).code === '23P01',
       ).length;
       expect(ok).toBe(1);
+      // Every loser gets a clean "slot taken" (exclusion violation), never a deadlock.
       expect(conflicts).toBe(attempts - 1);
+      // Losers fail fast instead of waiting on deadlock detection.
+      expect(Date.now() - startedAt).toBeLessThan(5_000);
     } finally {
       await db.query(`delete from public.appointments where starts_at = $1 and business_id = $2`, [start, A]);
       await Promise.all(clients.map((c) => c.end()));
