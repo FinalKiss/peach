@@ -1,0 +1,62 @@
+name: Apply database migrations
+
+# Applies new SQL migrations to the Supabase project after they pass the
+# database test suite. Runs on main when migrations change, or by hand.
+on:
+  push:
+    branches: [main]
+    paths: ['packages/db/supabase/migrations/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-migrate-staging
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PEACH_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      SUPABASE_PROJECT_REF: ofzzcckpinncnspymsyh
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Database tests must pass before anything is applied
+        run: pnpm --filter @peach/db test
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Check secrets are configured
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN" || { echo "::error::SUPABASE_ACCESS_TOKEN secret is missing"; exit 1; }
+          test -n "$SUPABASE_DB_PASSWORD" || { echo "::error::SUPABASE_DB_PASSWORD secret is missing"; exit 1; }
+      - name: Link project
+        working-directory: packages/db
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+      - name: Show pending migrations
+        working-directory: packages/db
+        run: supabase db push --dry-run --password "$SUPABASE_DB_PASSWORD"
+      - name: Apply migrations
+        working-directory: packages/db
+        run: supabase db push --password "$SUPABASE_DB_PASSWORD"

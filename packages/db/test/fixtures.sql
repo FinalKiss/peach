@@ -9,7 +9,7 @@ insert into auth.users (id, email) values
   ('ee000000-0000-4000-8000-0000000000f9', 'stranger@example.test');
 
 insert into public.platform_admins (user_id, role) values ('ee000000-0000-4000-8000-0000000000f1', 'owner');
-insert into public.plans (code, name, price_cents) values ('starter', 'Starter', 1900);
+
 
 insert into public.businesses (id, slug, name, status) values
   ('aa000000-0000-4000-8000-000000000001', 'lash-a', 'Lash A', 'active'),

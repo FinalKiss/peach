@@ -1,0 +1,17 @@
+# Supabase CLI project config. Only what PEACH relies on is set here;
+# everything else uses the CLI defaults.
+project_id = "peach"
+
+[db]
+major_version = 15
+
+[auth]
+# PEACH invites users; nobody can self-register.
+enable_signup = false
+
+[auth.mfa]
+max_enrolled_factors = 10
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true

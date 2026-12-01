@@ -18,6 +18,9 @@ export default async function AdminHome() {
         Signed in as platform <strong>{actor.role}</strong>.
       </p>
       <h2>Businesses</h2>
+      <p>
+        <a href="/businesses/new">Create a business</a>
+      </p>
       {error ? <p role="alert">Could not load businesses.</p> : null}
       <table>
         <thead>
