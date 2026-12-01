@@ -67,4 +67,4 @@ jobs:
         run: supabase db push --remote --dry-run --password "$SUPABASE_DB_PASSWORD"
       - name: Apply migrations
         working-directory: packages/db
-        run: supabase db push --remote --password "$SUPABASE_DB_PASSWORD"
+        run: supabase db push --remote --yes --password "$SUPABASE_DB_PASSWORD"
