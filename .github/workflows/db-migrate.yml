@@ -50,10 +50,11 @@ jobs:
       - name: Check secrets are configured
         run: |
           test -n "$SUPABASE_ACCESS_TOKEN" || { echo "::error::SUPABASE_ACCESS_TOKEN secret is missing"; exit 1; }
+          [[ "$SUPABASE_ACCESS_TOKEN" == sbp_* ]] || { echo "::error::SUPABASE_ACCESS_TOKEN must be a personal access token starting with sbp_ (Account > Access Tokens), not a project API key"; exit 1; }
           test -n "$SUPABASE_DB_PASSWORD" || { echo "::error::SUPABASE_DB_PASSWORD secret is missing"; exit 1; }
       - name: Link project
         working-directory: packages/db
-        run: supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
       - name: Show pending migrations
         working-directory: packages/db
         run: supabase db push --dry-run --password "$SUPABASE_DB_PASSWORD"
