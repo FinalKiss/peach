@@ -52,6 +52,13 @@ jobs:
           test -n "$SUPABASE_ACCESS_TOKEN" || { echo "::error::SUPABASE_ACCESS_TOKEN secret is missing"; exit 1; }
           [[ "$SUPABASE_ACCESS_TOKEN" == sbp_* ]] || { echo "::error::SUPABASE_ACCESS_TOKEN must be a personal access token starting with sbp_ (Account > Access Tokens), not a project API key"; exit 1; }
           test -n "$SUPABASE_DB_PASSWORD" || { echo "::error::SUPABASE_DB_PASSWORD secret is missing"; exit 1; }
+          # Pasted secrets often carry a trailing newline or spaces; strip them.
+          trimmed="$(printf '%s' "$SUPABASE_DB_PASSWORD" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+          if [ "$trimmed" != "$SUPABASE_DB_PASSWORD" ]; then
+            echo "::warning::SUPABASE_DB_PASSWORD had surrounding whitespace; it was trimmed"
+          fi
+          echo "::add-mask::$trimmed"
+          echo "SUPABASE_DB_PASSWORD=$trimmed" >> "$GITHUB_ENV"
       - name: Link project
         working-directory: packages/db
         run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
