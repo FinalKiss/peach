@@ -29,8 +29,15 @@ export default function MfaPage() {
           await supabase.auth.mfa.unenroll({ factorId: factor.id });
         }
       }
-      const enrolled = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'PEACH admin' });
-      if (enrolled.error) return setStage({ kind: 'error', message: 'Could not start authenticator setup.' });
+      // Friendly names must be unique per user, so include the date and time.
+      const friendlyName = `PEACH admin ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`;
+      const enrolled = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName });
+      if (enrolled.error) {
+        return setStage({
+          kind: 'error',
+          message: `Could not start authenticator setup (${enrolled.error.code ?? enrolled.error.message}). Refresh to try again.`,
+        });
+      }
       setStage({
         kind: 'enroll',
         factorId: enrolled.data.id,
