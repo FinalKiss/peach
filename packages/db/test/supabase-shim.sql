@@ -25,7 +25,6 @@ create or replace function auth.uid() returns uuid language sql stable as $$
 $$;
 grant execute on all functions in schema auth to anon, authenticated, service_role;
 
--- Supabase grants table access broadly and relies on RLS.
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+-- Newer Supabase projects no longer grant table access to API roles by
+-- default, so migrations must grant explicitly. The shim mirrors that: no
+-- default privileges, which makes the tests fail if a grant is missing.

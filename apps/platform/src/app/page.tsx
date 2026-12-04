@@ -17,7 +17,11 @@ export default async function HubHome() {
   return (
     <main>
       <h1>Your businesses</h1>
-      {error ? <p role="alert">Could not load businesses.</p> : null}
+      {error ? (
+        <p role="alert">
+          Could not load businesses. <small>(code {error.code ?? 'unknown'})</small>
+        </p>
+      ) : null}
       {businesses && businesses.length === 0 ? <p>You are not a member of any business yet.</p> : null}
       <ul>
         {businesses?.map((b) => (

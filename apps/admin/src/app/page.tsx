@@ -21,7 +21,11 @@ export default async function AdminHome() {
       <p>
         <a href="/businesses/new">Create a business</a>
       </p>
-      {error ? <p role="alert">Could not load businesses.</p> : null}
+      {error ? (
+        <p role="alert">
+          Could not load businesses. <small>(code {error.code ?? 'unknown'})</small>
+        </p>
+      ) : null}
       <table>
         <thead>
           <tr>
