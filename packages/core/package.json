@@ -4,7 +4,10 @@
   "type": "module",
   "exports": {
     "./tenancy": "./src/tenancy/index.ts",
-    "./security": "./src/security/index.ts"
+    "./security": "./src/security/index.ts",
+    "./onboarding": "./src/onboarding/index.ts",
+    "./security/password-policy": "./src/security/password-policy.ts",
+    "./notifications": "./src/notifications/index.ts"
   },
   "scripts": {
     "test": "vitest run",

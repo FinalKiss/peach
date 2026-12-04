@@ -128,3 +128,9 @@ insert into public.audit_logs (actor_type, actor_id, business_id, action) values
 
 insert into public.webhook_events (provider, event_id, event_type, payload) values
   ('square', 'evt_1', 'payment.updated', '{}');
+
+-- Invitations: one accepted (A), one still open (B). Hashes are sha256 of
+-- the literal strings 'token-a' / 'token-b'.
+insert into public.business_invitations (business_id, email, role, token_hash, expires_at, accepted_at, accepted_by) values
+  ('aa000000-0000-4000-8000-000000000001', 'owner-a@example.test', 'owner', sha256('token-a'), now() + interval '7 days', now(), 'ee000000-0000-4000-8000-0000000000a1'),
+  ('bb000000-0000-4000-8000-000000000001', 'new-b@example.test', 'manager', sha256('token-b'), now() + interval '7 days', null, null);

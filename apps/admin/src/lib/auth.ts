@@ -1,4 +1,5 @@
 import 'server-only';
+import { mfaVerifiedWithin } from '@peach/core/security';
 import { PLATFORM_ROLES, type PlatformActor, type PlatformRole } from '@peach/core/tenancy';
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
@@ -19,4 +20,16 @@ export async function requirePlatformAdmin(): Promise<PlatformActor> {
     .maybeSingle();
   if (!admin || !PLATFORM_ROLES.includes(admin.role as PlatformRole)) notFound();
   return { kind: 'platform_admin', userId: userData.user.id, role: admin.role as PlatformRole, aal: 'aal2' };
+}
+
+/**
+ * Every Master Hub change needs a two-step check from the last 15 minutes
+ * (stronger than the Business Hub, where only sensitive actions need it).
+ */
+export async function requireRecentMfa(returnTo: string): Promise<void> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!mfaVerifiedWithin(data?.claims)) {
+    redirect(`/mfa?stepup=1&next=${encodeURIComponent(returnTo)}`);
+  }
 }

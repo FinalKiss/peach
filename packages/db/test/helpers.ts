@@ -10,6 +10,7 @@ export function newClient(): pg.Client {
 export interface Claims {
   sub: string;
   aal?: 'aal1' | 'aal2';
+  amr?: Array<{ method: string; timestamp: number }>;
 }
 
 /** Run `fn` inside a transaction as a Supabase `authenticated` user, then roll back. */
