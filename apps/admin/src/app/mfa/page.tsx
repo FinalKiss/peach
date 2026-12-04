@@ -22,6 +22,13 @@ export default function MfaPage() {
       if (error) return setStage({ kind: 'error', message: 'Could not load your security settings.' });
       const verified = data.totp.find((f) => f.status === 'verified');
       if (verified) return setStage({ kind: 'verify', factorId: verified.id });
+      // Remove abandoned, never-verified setups so a QR code that was seen
+      // (or screenshotted) earlier can never be completed later.
+      for (const factor of data.all) {
+        if (factor.factor_type === 'totp' && factor.status === 'unverified') {
+          await supabase.auth.mfa.unenroll({ factorId: factor.id });
+        }
+      }
       const enrolled = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'PEACH admin' });
       if (enrolled.error) return setStage({ kind: 'error', message: 'Could not start authenticator setup.' });
       setStage({
