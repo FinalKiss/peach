@@ -4,6 +4,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 /** Reachable without signing in. */
 const PUBLIC_PATHS = ['/login', '/api/health', '/invite', '/forgot-password', '/auth/confirm'];
+/** Server-to-server booking API: authenticated by site key, not by session. */
+const API_PATHS = ['/api/v1'];
 /** Reachable while signed in but before two-step verification. */
 const MFA_PATHS = ['/mfa', '/auth/signout'];
 
@@ -18,6 +20,7 @@ function matches(path: string, prefixes: string[]): boolean {
  * role, and row-level security enforces it in the database.
  */
 export async function proxy(request: NextRequest) {
+  if (matches(request.nextUrl.pathname, API_PATHS)) return NextResponse.next();
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

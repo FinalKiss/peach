@@ -18,6 +18,7 @@ const TENANT_TABLES: Array<[table: string, tenantColumn: string]> = [
   ['business_invitations', 'business_id'],
   ['business_onboarding', 'business_id'],
   ['locations', 'business_id'],
+  ['location_hours', 'business_id'],
   ['booking_settings', 'business_id'],
   ['services', 'business_id'],
   ['staff', 'business_id'],
