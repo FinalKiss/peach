@@ -3,6 +3,9 @@ name: Verify live configuration
 # Read-only checks against the real Supabase project and Vercel deployments.
 # Prints configuration names and non-secret values only; never key values.
 on:
+  push:
+    branches-ignore: [main]
+    paths: ['.github/workflows/verify-live.yml']
   workflow_dispatch:
     inputs:
       hub_url:
@@ -49,6 +52,8 @@ jobs:
           supabase migration list --password "$pw"
       - name: Deployment reachability (status codes only)
         run: |
-          for u in "${{ inputs.hub_url }}/api/health" "${{ inputs.hub_url }}/login" "${{ inputs.hub_url }}/invite" "${{ inputs.admin_url }}/api/health" "${{ inputs.admin_url }}/login"; do
+          hub="${{ inputs.hub_url || 'https://peach-git-milestone-1-onboarding-final-kiss.vercel.app' }}"
+          admin="${{ inputs.admin_url || 'https://peach-admin-git-milestone-1-onboarding-final-kiss.vercel.app' }}"
+          for u in "$hub/api/health" "$hub/login" "$hub/invite" "$admin/api/health" "$admin/login" https://peach-two-hazel.vercel.app/api/health; do
             printf '%s %s\n' "$(curl -s -o /dev/null -w '%{http_code}' "$u")" "$u"
           done
