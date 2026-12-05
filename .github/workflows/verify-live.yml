@@ -1,0 +1,54 @@
+name: Verify live configuration
+
+# Read-only checks against the real Supabase project and Vercel deployments.
+# Prints configuration names and non-secret values only; never key values.
+on:
+  workflow_dispatch:
+    inputs:
+      hub_url:
+        description: Business Hub URL to probe
+        default: https://peach-git-milestone-1-onboarding-final-kiss.vercel.app
+      admin_url:
+        description: Master Hub URL to probe
+        default: https://peach-admin-git-milestone-1-onboarding-final-kiss.vercel.app
+
+permissions:
+  contents: read
+
+jobs:
+  config:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    env:
+      SUPABASE_PROJECT_REF: ofzzcckpinncnspymsyh
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Supabase Auth URL and MFA settings
+        run: |
+          curl -sf -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/config/auth" \
+          | jq '{site_url, uri_allow_list, disable_signup, mfa_totp_enroll_enabled, mfa_totp_verify_enabled,
+                 jwt_exp, sessions_timebox, password_min_length, custom_smtp_configured: ((.smtp_host // "") != ""),
+                 rate_limit_email_sent}'
+      - name: Supabase API key formats (names and types only)
+        run: |
+          curl -sf -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/api-keys" \
+          | jq '[.[] | {name, type}]'
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Applied migrations
+        working-directory: packages/db
+        run: |
+          pw="$(printf '%s' "$SUPABASE_DB_PASSWORD" | tr -d '\r\n')"; echo "::add-mask::$pw"
+          supabase link --project-ref "$SUPABASE_PROJECT_REF" >/dev/null
+          supabase migration list --password "$pw"
+      - name: Deployment reachability (status codes only)
+        run: |
+          for u in "${{ inputs.hub_url }}/api/health" "${{ inputs.hub_url }}/login" "${{ inputs.hub_url }}/invite" "${{ inputs.admin_url }}/api/health" "${{ inputs.admin_url }}/login"; do
+            printf '%s %s\n' "$(curl -s -o /dev/null -w '%{http_code}' "$u")" "$u"
+          done
