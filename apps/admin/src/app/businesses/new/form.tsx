@@ -7,6 +7,32 @@ const TIMEZONES = ['America/New_York', 'America/Chicago', 'America/Denver', 'Ame
 export function CreateBusinessForm() {
   const [state, action, pending] = useActionState<CreateBusinessState, FormData>(createBusiness, {});
   const err = state.fieldErrors ?? {};
+
+  if (state.created) {
+    const c = state.created;
+    return (
+      <section>
+        <p role="status">Business created. The owner invitation for {c.ownerEmail} is valid for 7 days and works once.</p>
+        {c.emailed ? (
+          <p>The invitation email has been sent.</p>
+        ) : (
+          <>
+            <p role="alert">
+              Email sending is not set up, so the invitation was not emailed. Send this link to the owner yourself, privately.
+              It is shown only once; if you lose it, use “Resend invitation” on the business page.
+            </p>
+            <p>
+              <input readOnly value={c.link} onFocus={(e) => e.currentTarget.select()} aria-label="Invitation link" style={{ width: '100%' }} />
+            </p>
+          </>
+        )}
+        <p>
+          <a href={`/businesses/${c.businessId}`}>Open the business</a> · <a href="/">Back to all businesses</a>
+        </p>
+      </section>
+    );
+  }
+
   return (
     <form action={action}>
       <label>
@@ -30,7 +56,7 @@ export function CreateBusinessForm() {
         </select>
       </label>
       <label>
-        Owner email (they get an invitation)
+        Owner email (they get a single-use invitation)
         <input name="ownerEmail" type="email" required />
         {err.ownerEmail ? <small role="alert">{err.ownerEmail}</small> : null}
       </label>

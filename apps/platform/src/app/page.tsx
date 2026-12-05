@@ -1,17 +1,16 @@
-import { redirect } from 'next/navigation';
+import { onboardingStageLabel } from '@peach/core/onboarding';
+import { requireHubUser } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 
 /** Lists the businesses this user belongs to. Row-level security does the filtering. */
 export default async function HubHome() {
+  const user = await requireHubUser();
   const supabase = await createClient();
-  const { data: userData } = await supabase.auth.getUser();
-  if (!userData.user) redirect('/login');
-
   const { data: businesses, error } = await supabase
-    .from('businesses')
-    .select('id, name, status')
+    .from('business_onboarding')
+    .select('business_id, name, stage')
     .order('name');
 
   return (
@@ -25,11 +24,14 @@ export default async function HubHome() {
       {businesses && businesses.length === 0 ? <p>You are not a member of any business yet.</p> : null}
       <ul>
         {businesses?.map((b) => (
-          <li key={b.id}>
-            {b.name} <small>({b.status})</small>
+          <li key={b.business_id}>
+            <a href={`/b/${b.business_id}`}>{b.name}</a> <small>({onboardingStageLabel(b.stage)})</small>
           </li>
         ))}
       </ul>
+      <p>
+        <small>Signed in as {user.email}.</small> <a href="/account">Account and security</a>
+      </p>
       <form action="/auth/signout" method="post">
         <button type="submit">Sign out</button>
       </form>
