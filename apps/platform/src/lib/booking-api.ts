@@ -31,6 +31,14 @@ export function errorResponse(err: unknown): Response {
   return json({ error: 'internal_error' }, 500);
 }
 
+/** Parse a JSON body with a schema; any problem is a 400. */
+export async function readBody<T>(request: Request, schema: { safeParse(v: unknown): { success: true; data: T } | { success: false } }): Promise<T> {
+  const raw = await request.json().catch(() => null);
+  const parsed = schema.safeParse(raw);
+  if (!parsed.success) throw new ApiError(400, 'invalid_request');
+  return parsed.data;
+}
+
 export function siteKeyHash(request: Request): string {
   const header = request.headers.get('authorization') ?? '';
   const key = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
@@ -61,8 +69,18 @@ export function rateLimit(request: Request, keyHash: string, limit: number): voi
 export async function callApi<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await createAdminClient().rpc(fn, args);
   if (error) {
-    if (error.message.includes('invalid site key')) throw new ApiError(401, 'invalid_site_key');
-    if (error.message.includes('service not found')) throw new ApiError(404, 'service_not_found');
+    const m = error.message;
+    if (m.includes('invalid site key')) throw new ApiError(401, 'invalid_site_key');
+    if (m.includes('service not found')) throw new ApiError(404, 'service_not_found');
+    if (m.includes('appointment not found')) throw new ApiError(404, 'appointment_not_found');
+    if (m.includes('slot unavailable')) throw new ApiError(409, 'slot_unavailable');
+    if (m.includes('policy changed')) throw new ApiError(409, 'policy_changed');
+    if (m.includes('hold is no longer active')) throw new ApiError(409, 'hold_inactive');
+    if (m.includes('cancellation window')) throw new ApiError(409, 'inside_cancellation_window');
+    if (m.includes('can no longer be changed')) throw new ApiError(409, 'not_changeable');
+    if (m.includes('contact the business')) throw new ApiError(409, 'contact_business');
+    if (m.includes('reused')) throw new ApiError(409, 'idempotency_key_reused');
+    if (m.includes('does not perform')) throw new ApiError(400, 'invalid_staff');
     if (error.code === '23514' || error.code === '22P02') throw new ApiError(400, 'invalid_request');
     throw new Error(`database call ${fn} failed (${error.code ?? 'unknown'})`);
   }

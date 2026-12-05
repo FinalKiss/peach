@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 /** Reachable without signing in. */
 const PUBLIC_PATHS = ['/login', '/api/health', '/invite', '/forgot-password', '/auth/confirm'];
 /** Server-to-server booking API: authenticated by site key, not by session. */
-const API_PATHS = ['/api/v1'];
+const API_PATHS = ['/api/v1', '/api/jobs'];
 /** Reachable while signed in but before two-step verification. */
 const MFA_PATHS = ['/mfa', '/auth/signout'];
 
