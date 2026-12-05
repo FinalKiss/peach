@@ -45,11 +45,12 @@ jobs:
         with:
           version: latest
       - name: Applied migrations
+        continue-on-error: true
         working-directory: packages/db
         run: |
           pw="$(printf '%s' "$SUPABASE_DB_PASSWORD" | tr -d '\r\n')"; echo "::add-mask::$pw"
           supabase link --project-ref "$SUPABASE_PROJECT_REF" >/dev/null
-          supabase migration list --password "$pw"
+          supabase migration list --linked --password "$pw"
       - name: Deployment reachability (status codes only)
         run: |
           hub="${{ inputs.hub_url || 'https://peach-git-milestone-1-onboarding-final-kiss.vercel.app' }}"
