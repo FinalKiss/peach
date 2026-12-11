@@ -41,6 +41,13 @@ jobs:
           curl -sf -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
             "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/api-keys" \
           | jq '[.[] | {name, type}]'
+      - name: Onboarding state (read-only; no emails or tokens printed)
+        run: |
+          sql="select b.name, b.status, (select count(*) from public.business_invitations i where i.business_id = b.id and i.role = 'owner' and i.accepted_at is not null) as accepted_owner_invites, (select count(*) from public.business_invitations i where i.business_id = b.id and i.accepted_at is null and i.revoked_at is null and i.expires_at > now()) as open_invites, (select count(*) from public.business_users bu where bu.business_id = b.id and bu.role = 'owner') as owners, (select count(*) from public.business_users bu where bu.business_id = b.id and bu.role = 'owner' and bu.activated_at is not null) as activated_owners, (select count(*) from auth.mfa_factors f join public.business_users bu on bu.user_id = f.user_id where bu.business_id = b.id and bu.role = 'owner' and f.status = 'verified') as owner_verified_mfa_factors from public.businesses b order by b.created_at"
+          jq -n --arg q "$sql" '{query: $q}' \
+          | curl -s -o /tmp/onboarding.json -w 'HTTP %{http_code}\n' -X POST -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
+              --data @- "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/database/query/read-only"
+          jq . /tmp/onboarding.json || cat /tmp/onboarding.json
       - uses: supabase/setup-cli@v1
         with:
           version: latest
@@ -55,6 +62,6 @@ jobs:
         run: |
           hub="${{ inputs.hub_url || 'https://peach-git-milestone-1-onboarding-final-kiss.vercel.app' }}"
           admin="${{ inputs.admin_url || 'https://peach-admin-git-milestone-1-onboarding-final-kiss.vercel.app' }}"
-          for u in "$hub/api/health" "$hub/login" "$hub/invite" "$admin/api/health" "$admin/login" https://peach-two-hazel.vercel.app/api/health; do
+          for u in "$hub/api/health" "$hub/login" "$hub/invite" "$hub/forgot-password" "$admin/api/health" "$admin/login" https://peach-two-hazel.vercel.app/api/health https://peach-two-hazel.vercel.app/login https://peach-two-hazel.vercel.app/invite https://peach-two-hazel.vercel.app/forgot-password https://peach-two-hazel.vercel.app/ https://peach-admin-final-kiss.vercel.app/api/health https://peach-admin.vercel.app/api/health; do
             printf '%s %s\n' "$(curl -s -o /dev/null -w '%{http_code}' "$u")" "$u"
           done
