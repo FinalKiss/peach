@@ -1,4 +1,5 @@
 'use server';
+import { safeNextPath } from '@peach/core/security';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
@@ -20,5 +21,6 @@ export async function signIn(_prev: LoginState, formData: FormData): Promise<Log
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return failure;
-  redirect('/');
+  // The proxy sends the user through two-step verification before `next`.
+  redirect(safeNextPath(formData.get('next')));
 }

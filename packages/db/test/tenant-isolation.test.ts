@@ -15,6 +15,8 @@ const STRANGER = 'ee000000-0000-4000-8000-0000000000f9';
 const TENANT_TABLES: Array<[table: string, tenantColumn: string]> = [
   ['businesses', 'id'],
   ['business_users', 'business_id'],
+  ['business_invitations', 'business_id'],
+  ['business_onboarding', 'business_id'],
   ['locations', 'business_id'],
   ['booking_settings', 'business_id'],
   ['services', 'business_id'],
