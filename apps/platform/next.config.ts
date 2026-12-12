@@ -24,7 +24,7 @@ const securityHeaders = [
 
 const config: NextConfig = {
   poweredByHeader: false,
-  transpilePackages: ['@peach/core'],
+  transpilePackages: ['@peach/core', '@peach/booking'],
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

@@ -57,6 +57,9 @@ importers:
 
   apps/platform:
     dependencies:
+      '@peach/booking':
+        specifier: workspace:*
+        version: link:../../packages/booking
       '@peach/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -94,6 +97,18 @@ importers:
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
+
+  packages/booking:
+    devDependencies:
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.20.7
+      typescript:
+        specifier: ^5.8.0
+        version: 5.9.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@22.20.7)(vite@7.3.8(@types/node@22.20.7))
 
   packages/core:
     devDependencies:

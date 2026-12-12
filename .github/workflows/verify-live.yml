@@ -62,6 +62,6 @@ jobs:
         run: |
           hub="${{ inputs.hub_url || 'https://peach-git-milestone-1-onboarding-final-kiss.vercel.app' }}"
           admin="${{ inputs.admin_url || 'https://peach-admin-git-milestone-1-onboarding-final-kiss.vercel.app' }}"
-          for u in "$hub/api/health" "$hub/login" "$hub/invite" "$hub/forgot-password" "$admin/api/health" "$admin/login" https://peach-two-hazel.vercel.app/api/health; do
+          for u in "$hub/api/health" "$hub/login" "$hub/invite" "$hub/forgot-password" "$admin/api/health" "$admin/login" https://peach-two-hazel.vercel.app/api/health https://peach-two-hazel.vercel.app/login https://peach-two-hazel.vercel.app/invite https://peach-two-hazel.vercel.app/forgot-password https://peach-two-hazel.vercel.app/ https://peach-admin-final-kiss.vercel.app/api/health https://peach-admin.vercel.app/api/health; do
             printf '%s %s\n' "$(curl -s -o /dev/null -w '%{http_code}' "$u")" "$u"
           done
