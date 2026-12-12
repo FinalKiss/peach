@@ -4,14 +4,19 @@ import { createClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 
-/** Lists the businesses this user belongs to. Row-level security does the filtering. */
+/**
+ * Lists the businesses this user is a member of. Row-level security also lets
+ * platform admins read every business, so filter by membership explicitly:
+ * the hub only opens businesses the user belongs to.
+ */
 export default async function HubHome() {
   const user = await requireHubUser();
   const supabase = await createClient();
-  const { data: businesses, error } = await supabase
-    .from('business_onboarding')
-    .select('business_id, name, stage')
-    .order('name');
+  const memberships = await supabase.from('business_users').select('business_id').eq('user_id', user.id);
+  const ids = (memberships.data ?? []).map((m) => m.business_id as string);
+  const { data: businesses, error } = ids.length
+    ? await supabase.from('business_onboarding').select('business_id, name, stage').in('business_id', ids).order('name')
+    : { data: [], error: memberships.error };
 
   return (
     <main>
